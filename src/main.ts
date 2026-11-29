@@ -62,6 +62,7 @@ export default class FenceRenderPlugin extends Plugin {
     this.registerEvent(
       this.app.workspace.on("editor-paste", (event, editor) => {
         if (
+          !this.settings.enablePasteFormatter ||
           (!this.settings.convertChatGptPaste &&
             !this.settings.autoFormatMathScripts) ||
           event.defaultPrevented
@@ -108,13 +109,10 @@ export default class FenceRenderPlugin extends Plugin {
         this.pendingTableContext = null;
         if (table && table.expiresAt >= Date.now()) {
           this.pendingMathContext = null;
+          const transposeAction = sourceTable ? transpose : undefined;
+          if (!this.hasTableCopyActions() && !transposeAction) return;
           menu.addSeparator();
-          this.addTableMenuItems(
-            menu,
-            table.data,
-            table.doc,
-            sourceTable ? transpose : undefined,
-          );
+          this.addTableMenuItems(menu, table.data, table.doc, transposeAction);
           return;
         }
 
@@ -130,7 +128,9 @@ export default class FenceRenderPlugin extends Plugin {
 
         const math = this.pendingMathContext;
         this.pendingMathContext = null;
-        if (!math || math.expiresAt < Date.now()) return;
+        if (!math || math.expiresAt < Date.now() || !this.hasMathCopyActions()) {
+          return;
+        }
 
         menu.addSeparator();
         this.addMathMenuItems(menu, math.source, math.doc);
@@ -321,7 +321,23 @@ export default class FenceRenderPlugin extends Plugin {
     this.pendingTableContext = null;
   }
 
+  private hasMathCopyActions(): boolean {
+    return (
+      this.settings.enableAdvancedCopy &&
+      (this.settings.copyEquationImage || this.settings.copyEquationSource)
+    );
+  }
+
+  private hasTableCopyActions(): boolean {
+    return (
+      this.settings.enableAdvancedCopy &&
+      (this.settings.copyTableMarkdown || this.settings.copyTableLatex)
+    );
+  }
+
   private handleMathContextMenu(event: MouseEvent, mathEl: HTMLElement): void {
+    if (!this.hasMathCopyActions()) return;
+
     const source = extractMathSource(mathEl);
     if (!source) return;
     this.pendingTableContext = null;
@@ -347,6 +363,8 @@ export default class FenceRenderPlugin extends Plugin {
     event: MouseEvent,
     tableEl: HTMLTableElement,
   ): void {
+    if (!this.hasTableCopyActions()) return;
+
     const data = extractTableData(tableEl);
     if (!data) return;
     this.pendingMathContext = null;
@@ -382,22 +400,28 @@ export default class FenceRenderPlugin extends Plugin {
   }
 
   private addMathMenuItems(menu: Menu, source: string, doc: Document): void {
-    menu.addItem((item) =>
-      item
-        .setTitle("Copy equation image")
-        .setIcon("image")
-        .onClick(() => {
-          void this.copyMathEquationImage(source, doc);
-        }),
-    );
-    menu.addItem((item) =>
-      item
-        .setTitle("Copy LaTeX source")
-        .setIcon("code")
-        .onClick(() => {
-          void this.copyMathSource(source, doc);
-        }),
-    );
+    if (!this.hasMathCopyActions()) return;
+
+    if (this.settings.copyEquationImage) {
+      menu.addItem((item) =>
+        item
+          .setTitle("Copy equation image")
+          .setIcon("image")
+          .onClick(() => {
+            void this.copyMathEquationImage(source, doc);
+          }),
+      );
+    }
+    if (this.settings.copyEquationSource) {
+      menu.addItem((item) =>
+        item
+          .setTitle("Copy LaTeX source")
+          .setIcon("code")
+          .onClick(() => {
+            void this.copyMathSource(source, doc);
+          }),
+      );
+    }
   }
 
   private async copyMathSource(source: string, doc: Document): Promise<void> {
@@ -424,22 +448,26 @@ export default class FenceRenderPlugin extends Plugin {
     doc: Document,
     onTranspose?: () => void,
   ): void {
-    menu.addItem((item) =>
-      item
-        .setTitle("Copy table as Markdown")
-        .setIcon("file-text")
-        .onClick(() => {
-          void this.copyTable(tableToMarkdown(data), doc, "Markdown");
-        }),
-    );
-    menu.addItem((item) =>
-      item
-        .setTitle("Copy table as LaTeX")
-        .setIcon("code")
-        .onClick(() => {
-          void this.copyTable(tableToLatex(data), doc, "LaTeX");
-        }),
-    );
+    if (this.settings.enableAdvancedCopy && this.settings.copyTableMarkdown) {
+      menu.addItem((item) =>
+        item
+          .setTitle("Copy table as Markdown")
+          .setIcon("file-text")
+          .onClick(() => {
+            void this.copyTable(tableToMarkdown(data), doc, "Markdown");
+          }),
+      );
+    }
+    if (this.settings.enableAdvancedCopy && this.settings.copyTableLatex) {
+      menu.addItem((item) =>
+        item
+          .setTitle("Copy table as LaTeX")
+          .setIcon("code")
+          .onClick(() => {
+            void this.copyTable(tableToLatex(data), doc, "LaTeX");
+          }),
+      );
+    }
 
     if (onTranspose) {
       menu.addItem((item) =>
@@ -491,7 +519,11 @@ export default class FenceRenderPlugin extends Plugin {
 
     // A Markdown preview can itself contain fences. Rendering those inside the
     // preview would recurse, so keep them as ordinary code blocks.
-    if (container.closest(".fence-render-window") || !this.isEnabled(language)) {
+    if (
+      !this.settings.enableFenceRenderer ||
+      container.closest(".fence-render-window") ||
+      !this.isEnabled(language)
+    ) {
       renderNativeFallback(container, source, language);
       return;
     }

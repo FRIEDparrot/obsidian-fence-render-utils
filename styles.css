@@ -122,6 +122,97 @@
   text-underline-offset: 0.2em;
 }
 
+.fence-render-settings .fr-settings-section {
+  margin: 16px 0;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+
+.fence-render-settings .fr-settings-section-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fence-render-settings .fr-settings-section-summary::-webkit-details-marker {
+  display: none;
+}
+
+.fence-render-settings .fr-settings-section-summary::before {
+  content: "›";
+  flex: 0 0 auto;
+  font-size: 1.35em;
+  line-height: 1;
+  transform: rotate(0deg);
+  transition: transform 120ms ease;
+}
+
+.fence-render-settings
+  .fr-settings-section[open]
+  .fr-settings-section-summary::before {
+  transform: rotate(90deg);
+}
+
+.fence-render-settings .fr-settings-section-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fence-render-settings .fr-settings-section-name {
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+}
+
+.fence-render-settings .fr-settings-section-description {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.fence-render-settings .fr-settings-section-master {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.fence-render-settings .fr-settings-section-body {
+  padding: 0 16px 10px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.fence-render-settings .fr-settings-section.is-disabled .fr-settings-section-body {
+  opacity: 0.55;
+}
+
+.fence-render-settings .fr-settings-subheading {
+  margin: 18px 0 6px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fence-render-settings .fr-bases-template {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+}
+
+.fence-render-settings .fr-bases-template .setting-item {
+  border-top: 0;
+}
+
 .fence-render-window.is-fullscreen {
   position: fixed;
   inset: 1.25rem;

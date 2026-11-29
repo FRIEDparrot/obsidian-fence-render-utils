@@ -20,7 +20,9 @@ function mathForCell(source: string): string {
 }
 
 function renderCell(plugin: FenceRenderPlugin, element: HTMLElement): void {
-  if (!plugin.settings.renderBasesEquations) return;
+  if (!plugin.settings.enableEnhancedBase || !plugin.settings.renderBasesEquations) {
+    return;
+  }
   if (element.hasAttribute(RENDERED_ATTRIBUTE)) return;
 
   const source = element.textContent?.trim();
@@ -158,7 +160,9 @@ class BasesEquationEditor extends Modal {
 }
 
 function scan(plugin: FenceRenderPlugin, doc: Document): void {
-  if (!plugin.settings.renderBasesEquations) return;
+  if (!plugin.settings.enableEnhancedBase || !plugin.settings.renderBasesEquations) {
+    return;
+  }
 
   const elements = Array.from(
     doc.querySelectorAll<HTMLElement>(

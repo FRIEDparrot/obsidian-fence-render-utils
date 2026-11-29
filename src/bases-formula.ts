@@ -10,6 +10,7 @@ import {
   stringifyYaml,
 } from "obsidian";
 import type FenceRenderPlugin from "./main";
+import type { BasesFormulaTemplate } from "./settings-data";
 
 interface BaseConfig {
   formulas?: Record<string, string>;
@@ -23,14 +24,16 @@ interface BaseConfig {
   [key: string]: unknown;
 }
 
-type FormulaKind = "equation" | "markdown";
-
 function normalizeProperty(value: string): string {
   return value.trim().replace(/^note\./, "");
 }
 
-function formulaKeyFor(config: BaseConfig, kind: FormulaKind, property: string): string {
-  const base = `${kind}_${property.replace(/[^A-Za-z0-9_]/g, "_") || "property"}`;
+function formulaKeyFor(
+  config: BaseConfig,
+  templateId: string,
+  property: string,
+): string {
+  const base = `${templateId}_${property.replace(/[^A-Za-z0-9_]/g, "_") || "property"}`;
   let key = base;
   let suffix = 2;
   while (config.formulas?.[key] !== undefined) {
@@ -48,7 +51,7 @@ class BasesFormulaModal extends Modal {
   private propertyInput: TextComponent | null = null;
   private displayNameInput: TextComponent | null = null;
   private allViewsToggle: ToggleComponent | null = null;
-  private kind: FormulaKind = "equation";
+  private selectedTemplate: BasesFormulaTemplate;
   private saving = false;
 
   constructor(
@@ -63,6 +66,7 @@ class BasesFormulaModal extends Modal {
     this.file = file;
     this.viewName = viewName;
     this.properties = properties;
+    this.selectedTemplate = plugin.settings.basesTemplates[0];
   }
 
   onOpen(): void {
@@ -76,17 +80,20 @@ class BasesFormulaModal extends Modal {
 
     new Setting(this.contentEl)
       .setName("Template")
-      .setDesc("Equation renders MathJax; Markdown renders the cell as Markdown.")
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOption("equation", "Equation")
-          .addOption("markdown", "Markdown")
-          .setValue("equation")
-          .onChange((value) => {
-            this.kind = value === "markdown" ? "markdown" : "equation";
-            this.updateDisplayNameDefault();
-          }),
-      );
+      .setDesc("Choose one of the pre-defined formulas from settings.")
+      .addDropdown((dropdown) => {
+        for (const template of this.plugin.settings.basesTemplates) {
+          dropdown.addOption(template.id, template.name);
+        }
+        dropdown.setValue(this.selectedTemplate.id);
+        dropdown.onChange((value) => {
+          const template = this.plugin.settings.basesTemplates.find(
+            (entry) => entry.id === value,
+          );
+          if (template) this.selectedTemplate = template;
+          this.updateDisplayNameDefault();
+        });
+      });
 
     new Setting(this.contentEl)
       .setName("Note property")
@@ -147,8 +154,7 @@ class BasesFormulaModal extends Modal {
     if (!this.displayNameInput) return;
     const property = normalizeProperty(this.propertyInput?.getValue() ?? "");
     if (!property) return;
-    const prefix = this.kind === "equation" ? "Equation" : "Markdown";
-    this.displayNameInput.setValue(`${prefix}: ${property}`);
+    this.displayNameInput.setValue(`${this.selectedTemplate.name}: ${property}`);
   }
 
   private async save(): Promise<void> {
@@ -168,15 +174,14 @@ class BasesFormulaModal extends Modal {
       config.properties ??= {};
       config.views ??= [];
 
-      const key = formulaKeyFor(config, this.kind, property);
-      const template =
-        this.kind === "equation"
-          ? this.plugin.settings.basesEquationTemplate
-          : this.plugin.settings.basesMarkdownTemplate;
-      const formula = template.replace(/\$\{property\}/g, property);
+      const key = formulaKeyFor(config, this.selectedTemplate.id, property);
+      const formula = this.selectedTemplate.template.replace(
+        /\$\{property\}/g,
+        property,
+      );
       const displayName =
         this.displayNameInput?.getValue().trim() ||
-        `${this.kind === "equation" ? "Equation" : "Markdown"}: ${property}`;
+        `${this.selectedTemplate.name}: ${property}`;
 
       config.formulas[key] = formula;
       config.properties[`formula.${key}`] = { displayName };
@@ -197,7 +202,7 @@ class BasesFormulaModal extends Modal {
 
       await this.app.vault.modify(this.file, stringifyYaml(config));
       new Notice(
-        `Added ${this.kind} column for ${property} to ${targetViews.length} view${targetViews.length === 1 ? "" : "s"}.`,
+        `Added ${this.selectedTemplate.name} column for ${property} to ${targetViews.length} view${targetViews.length === 1 ? "" : "s"}.`,
       );
       this.close();
     } catch (error) {
@@ -214,6 +219,15 @@ class BasesFormulaModal extends Modal {
 }
 
 export async function openBasesFormulaModal(plugin: FenceRenderPlugin): Promise<void> {
+  if (!plugin.settings.enableEnhancedBase) {
+    new Notice("Enhanced Base is disabled in settings.");
+    return;
+  }
+  if (plugin.settings.basesTemplates.length === 0) {
+    new Notice("Add a Bases formula template in settings first.");
+    return;
+  }
+
   const file = plugin.app.workspace.getActiveFile();
   if (!(file instanceof TFile) || file.extension !== "base") {
     new Notice("Open a .base file first.");

@@ -45,6 +45,9 @@ by itself.
   `$$…$$` / `$…$` Markdown equations.
 - **Equation-environment copy.** Copied equation source is wrapped in
   `\begin{equation} … \end{equation}` by default, with a setting to turn this off.
+- **Advanced Copy controls.** Every copy action has its own switch and a master
+  switch in settings: equation PNG, equation LaTeX source, table Markdown, table
+  LaTeX, and equation-environment wrapping.
 - **Copy equation images** with a white background at high DPI, suitable for
   pasting into Word, PowerPoint, emails, or other notes.
 - **Right-click any rendered Markdown table** to copy only that table as
@@ -217,22 +220,20 @@ whose content is marked for this plugin.
 #### Quick add
 
 Run **Fence Render Utils: Add Bases formula column** from the command palette
-while a `.base` file is open. Choose:
+while a `.base` file is open. Choose one of the pre-defined templates:
 
 - **Equation** — render the whole cell with MathJax
 - **Markdown** — render the whole cell as Markdown
+- any custom templates you have added
 
 Enter the note property, a display name, and whether to add the column to the
 current view or all table views. The formula, property, and view order are added
 automatically, so you do not need to remember the YAML.
 
-Both built-in templates are editable under **Settings → Fence Render Utils →
-Bases**:
-
-- **Equation formula template**
-- **Markdown formula template**
-
-`${property}` is replaced with the note property key.
+The template list is managed under **Settings → Fence Render Utils → Enhanced
+Base → Pre-defined formula templates**. Add or remove equation and Markdown
+templates, rename them, and edit their formulas. `${property}` is replaced with
+the note property key.
 
 #### Manual formula
 
@@ -267,7 +268,7 @@ existing note property. `data-path` and `data-property` enable this click-to-edi
 behavior.
 
 The renderer is enabled by default under **Settings → Fence Render Utils →
-Bases → Render Bases formula columns**. A test copy lives at:
+Enhanced Base → Render Bases formula columns**. A test copy lives at:
 
 ```text
 TestFolder/HL-CCM Symbols/HL-CCM Symbols.base
@@ -276,7 +277,7 @@ TestFolder/HL-CCM Symbols/HL-CCM Symbols.base
 ### Preview size and fullscreen
 
 Rendered Markdown and compiled LaTeX have review controls in **Settings → Fence
-Render Utils → Preview**:
+Render Utils → Fence Renderer → Preview**:
 
 - **Markdown preview font size** — 10–30 px; default 16 px. This affects
   rendered Markdown fences, not the source-code pane.
@@ -376,40 +377,31 @@ conflicts** under the LaTeX settings to validate it before compiling.
 
 ## Settings
 
-### Formats
+The settings page is split into collapsible cards. Each util group has an
+**Enabled** switch in its header.
+
+### Fence Renderer
+
+Master switch for the fenced previews.
+
+#### Formats
 
 - **Render Markdown fences** — `md`, `markdown`
 - **Render LaTeX fences** — `latex`, `tex`
 - **Render HTML fences** — `html`, `htm`
 
-### Paste
-
-- **Convert ChatGPT math delimiters on paste** — default on; converts
-  `\(…\)` and `\[…\]` while preserving code blocks and inline code
-- **Auto-format super/subscripts in pasted equations** — default on; wraps
-  ungrouped `^` / `_` arguments in braces
-
-### Bases
-
-- **Render Bases formula columns** — default on; renders
-  `fr-bases-equation` and `fr-bases-markdown` cells
-- **Equation formula template** — used by the Add Bases formula column command
-- **Markdown formula template** — used by the Add Bases formula column command
-
-### Preview
+#### Preview
 
 - **Default view** — rendered or source
 - **Show window toolbar** — language label, fold, source toggle, copy, and fullscreen
 - **Markdown preview font size** — 10–30 px, default 16 px
 - **LaTeX preview size** — 100% to 400%, default 200%
 - **LaTeX preview width** — fit content or full width; default fit content
-- **Wrap copied equations in an equation environment** — default on; adds
-  `\begin{equation} … \end{equation}` to copied equation source
 - **Invert LaTeX colors in dark mode** — default on; uses
   `filter: invert(1) hue-rotate(180deg)` and a dark paper background in dark
   themes
 
-### HTML
+#### HTML
 
 - **Allow scripts in HTML previews** — the iframe is sandboxed with
   `allow-scripts` but never `allow-same-origin`. Scripts cannot access Obsidian,
@@ -417,7 +409,42 @@ conflicts** under the LaTeX settings to validate it before compiling.
 - **HTML preview height** — initial iframe height. When scripts are enabled, the
   frame reports its own height and grows automatically.
 
-### LaTeX toolchain
+### Advanced Copy
+
+Master switch plus individual switches for every copy action:
+
+- **Copy equation as PNG image** — high-DPI image copy for rendered equations
+- **Copy equation LaTeX source** — source copy for rendered equations
+- **Copy table as Markdown** — Markdown table copy
+- **Copy table as LaTeX** — formatted LaTeX table copy
+- **Wrap copied equations in an equation environment** — default on; adds
+  `\begin{equation} … \end{equation}` to copied equation source
+
+The master switch hides all copy items from the context menus. Table
+transposition remains a separate table edit action.
+
+### Enhanced Base
+
+Master switch for Bases formula columns and the Add Bases formula column command.
+
+- **Render Bases formula columns** — default on; renders `fr-bases-equation`
+  and `fr-bases-markdown` cells
+- **Pre-defined formula templates** — any number of equation or Markdown
+  templates, each with a custom name and formula. `${property}` is replaced by
+  the note property key.
+- **Add equation template** / **Add Markdown template** — append a template
+- Delete any template with its trash button
+
+### Paste Format
+
+Master switch for the paste override and equation formatting.
+
+- **Convert ChatGPT math delimiters on paste** — default on; converts
+  `\(…\)` and `\[…\]` while preserving code blocks and inline code
+- **Auto-format super/subscripts in pasted equations** — default on; wraps
+  ungrouped `^` / `_` arguments in braces
+
+### LaTeX Toolchain
 
 - **LaTeX executable** — default `latex`
 - **dvisvgm executable** — default `dvisvgm`; required fallback converter
@@ -431,11 +458,20 @@ conflicts** under the LaTeX settings to validate it before compiling.
 - **Extra preamble** — macros and formatting commands
 - **Compile timeout** — seconds per process
 
+### Maintenance
+
+- Refresh open previews
+- Clear the compiled LaTeX cache
+- Reset all settings
+
 ## Commands
 
 - **Refresh rendered fences** — rebuilds open Reading view and Live Preview
   widgets after changing settings.
 - **Clear compiled LaTeX cache** — drops cached SVGs so the next render recompiles.
+- **Transpose Markdown table at cursor** — swaps the full table's rows and columns.
+- **Add Bases formula column** — generates a formula column from a pre-defined
+  template and adds it to the current Base view.
 
 ## Security notes
 

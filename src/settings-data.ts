@@ -10,7 +10,34 @@ export const DEFAULT_BASES_EQUATION_TEMPLATE =
 export const DEFAULT_BASES_MARKDOWN_TEMPLATE =
   "html(\"<span class='fr-bases-markdown' data-path='\" + file.path + \"' data-property='${property}'>\" + note.${property} + \"</span>\")";
 
+export interface BasesFormulaTemplate {
+  id: string;
+  name: string;
+  template: string;
+}
+
+export const DEFAULT_BASES_TEMPLATES: BasesFormulaTemplate[] = [
+  {
+    id: "equation",
+    name: "Equation",
+    template: DEFAULT_BASES_EQUATION_TEMPLATE,
+  },
+  {
+    id: "markdown",
+    name: "Markdown",
+    template: DEFAULT_BASES_MARKDOWN_TEMPLATE,
+  },
+];
+
 export interface FenceRenderSettings extends LatexCompilerSettings {
+  enableFenceRenderer: boolean;
+  enableEnhancedBase: boolean;
+  enablePasteFormatter: boolean;
+  enableAdvancedCopy: boolean;
+  copyEquationImage: boolean;
+  copyEquationSource: boolean;
+  copyTableMarkdown: boolean;
+  copyTableLatex: boolean;
   renderMarkdown: boolean;
   renderLatex: boolean;
   renderHtml: boolean;
@@ -26,11 +53,18 @@ export interface FenceRenderSettings extends LatexCompilerSettings {
   convertChatGptPaste: boolean;
   autoFormatMathScripts: boolean;
   renderBasesEquations: boolean;
-  basesEquationTemplate: string;
-  basesMarkdownTemplate: string;
+  basesTemplates: BasesFormulaTemplate[];
 }
 
 export const DEFAULT_SETTINGS: FenceRenderSettings = {
+  enableFenceRenderer: true,
+  enableEnhancedBase: true,
+  enablePasteFormatter: true,
+  enableAdvancedCopy: true,
+  copyEquationImage: true,
+  copyEquationSource: true,
+  copyTableMarkdown: true,
+  copyTableLatex: true,
   renderMarkdown: true,
   renderLatex: true,
   renderHtml: true,
@@ -46,8 +80,7 @@ export const DEFAULT_SETTINGS: FenceRenderSettings = {
   convertChatGptPaste: true,
   autoFormatMathScripts: true,
   renderBasesEquations: true,
-  basesEquationTemplate: DEFAULT_BASES_EQUATION_TEMPLATE,
-  basesMarkdownTemplate: DEFAULT_BASES_MARKDOWN_TEMPLATE,
+  basesTemplates: DEFAULT_BASES_TEMPLATES,
   latexPath: "latex",
   dvisvgmPath: "dvisvgm",
   pdftocairoPath: "pdftocairo",
@@ -71,9 +104,98 @@ function clampNumber(value: unknown, fallback: number, min: number, max: number)
   return Math.min(max, Math.max(min, Math.round(value)));
 }
 
+function defaultTemplates(): BasesFormulaTemplate[] {
+  return DEFAULT_BASES_TEMPLATES.map((template) => ({ ...template }));
+}
+
+function normalizeTemplates(
+  value: unknown,
+  raw: Record<string, unknown>,
+): BasesFormulaTemplate[] {
+  if (Array.isArray(value)) {
+    const seen = new Set<string>();
+    const templates: BasesFormulaTemplate[] = [];
+
+    for (const entry of value) {
+      if (!entry || typeof entry !== "object") continue;
+      const record = entry as Record<string, unknown>;
+      const template = stringOr(record.template, "").trim();
+      if (!template) continue;
+      const baseId =
+        stringOr(record.id, "").trim().replace(/[^A-Za-z0-9_-]/g, "_") || "template";
+      let id = baseId;
+      let suffix = 2;
+      while (seen.has(id)) {
+        id = `${baseId}_${suffix}`;
+        suffix += 1;
+      }
+      seen.add(id);
+      templates.push({
+        id,
+        name: stringOr(record.name, "").trim() || id,
+        template,
+      });
+    }
+
+    return templates;
+  }
+
+  // Migrate the two fixed templates from versions before 1.9.
+  const legacyEquation = stringOr(raw.basesEquationTemplate, "").trim();
+  const legacyMarkdown = stringOr(raw.basesMarkdownTemplate, "").trim();
+  if (legacyEquation || legacyMarkdown) {
+    return [
+      {
+        id: "equation",
+        name: "Equation",
+        template: legacyEquation || DEFAULT_BASES_EQUATION_TEMPLATE,
+      },
+      {
+        id: "markdown",
+        name: "Markdown",
+        template: legacyMarkdown || DEFAULT_BASES_MARKDOWN_TEMPLATE,
+      },
+    ];
+  }
+
+  return defaultTemplates();
+}
+
 export function normalizeSettings(raw: unknown): FenceRenderSettings {
   const value = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
+    enableFenceRenderer: booleanOr(
+      value.enableFenceRenderer,
+      DEFAULT_SETTINGS.enableFenceRenderer,
+    ),
+    enableEnhancedBase: booleanOr(
+      value.enableEnhancedBase,
+      DEFAULT_SETTINGS.enableEnhancedBase,
+    ),
+    enablePasteFormatter: booleanOr(
+      value.enablePasteFormatter,
+      DEFAULT_SETTINGS.enablePasteFormatter,
+    ),
+    enableAdvancedCopy: booleanOr(
+      value.enableAdvancedCopy,
+      DEFAULT_SETTINGS.enableAdvancedCopy,
+    ),
+    copyEquationImage: booleanOr(
+      value.copyEquationImage,
+      DEFAULT_SETTINGS.copyEquationImage,
+    ),
+    copyEquationSource: booleanOr(
+      value.copyEquationSource,
+      DEFAULT_SETTINGS.copyEquationSource,
+    ),
+    copyTableMarkdown: booleanOr(
+      value.copyTableMarkdown,
+      DEFAULT_SETTINGS.copyTableMarkdown,
+    ),
+    copyTableLatex: booleanOr(
+      value.copyTableLatex,
+      DEFAULT_SETTINGS.copyTableLatex,
+    ),
     renderMarkdown: booleanOr(value.renderMarkdown, DEFAULT_SETTINGS.renderMarkdown),
     renderLatex: booleanOr(value.renderLatex, DEFAULT_SETTINGS.renderLatex),
     renderHtml: booleanOr(value.renderHtml, DEFAULT_SETTINGS.renderHtml),
@@ -117,12 +239,7 @@ export function normalizeSettings(raw: unknown): FenceRenderSettings {
       value.renderBasesEquations,
       DEFAULT_SETTINGS.renderBasesEquations,
     ),
-    basesEquationTemplate:
-      stringOr(value.basesEquationTemplate, DEFAULT_SETTINGS.basesEquationTemplate) ||
-      DEFAULT_SETTINGS.basesEquationTemplate,
-    basesMarkdownTemplate:
-      stringOr(value.basesMarkdownTemplate, DEFAULT_SETTINGS.basesMarkdownTemplate) ||
-      DEFAULT_SETTINGS.basesMarkdownTemplate,
+    basesTemplates: normalizeTemplates(value.basesTemplates, value),
     latexPath: stringOr(value.latexPath, DEFAULT_SETTINGS.latexPath) || DEFAULT_SETTINGS.latexPath,
     dvisvgmPath:
       stringOr(value.dvisvgmPath, DEFAULT_SETTINGS.dvisvgmPath) || DEFAULT_SETTINGS.dvisvgmPath,

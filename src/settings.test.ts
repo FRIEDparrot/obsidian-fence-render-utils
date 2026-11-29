@@ -12,8 +12,20 @@ describe("settings normalization", () => {
     expect(DEFAULT_SETTINGS.convertChatGptPaste).toBe(true);
     expect(DEFAULT_SETTINGS.autoFormatMathScripts).toBe(true);
     expect(DEFAULT_SETTINGS.renderBasesEquations).toBe(true);
-    expect(DEFAULT_SETTINGS.basesEquationTemplate).toContain("fr-bases-equation");
-    expect(DEFAULT_SETTINGS.basesMarkdownTemplate).toContain("fr-bases-markdown");
+    expect(DEFAULT_SETTINGS.enableFenceRenderer).toBe(true);
+    expect(DEFAULT_SETTINGS.enableEnhancedBase).toBe(true);
+    expect(DEFAULT_SETTINGS.enablePasteFormatter).toBe(true);
+    expect(DEFAULT_SETTINGS.enableAdvancedCopy).toBe(true);
+    expect(DEFAULT_SETTINGS.copyEquationImage).toBe(true);
+    expect(DEFAULT_SETTINGS.copyEquationSource).toBe(true);
+    expect(DEFAULT_SETTINGS.copyTableMarkdown).toBe(true);
+    expect(DEFAULT_SETTINGS.copyTableLatex).toBe(true);
+    expect(DEFAULT_SETTINGS.basesTemplates.map((template) => template.id)).toEqual([
+      "equation",
+      "markdown",
+    ]);
+    expect(DEFAULT_SETTINGS.basesTemplates[0].template).toContain("fr-bases-equation");
+    expect(DEFAULT_SETTINGS.basesTemplates[1].template).toContain("fr-bases-markdown");
   });
 
   it("keeps valid values and clamps numbers", () => {
@@ -31,6 +43,11 @@ describe("settings normalization", () => {
       convertChatGptPaste: false,
       autoFormatMathScripts: false,
       renderBasesEquations: false,
+      enableAdvancedCopy: false,
+      copyEquationImage: false,
+      copyEquationSource: false,
+      copyTableMarkdown: false,
+      copyTableLatex: false,
     });
 
     expect(settings.renderMarkdown).toBe(false);
@@ -46,6 +63,11 @@ describe("settings normalization", () => {
     expect(settings.convertChatGptPaste).toBe(false);
     expect(settings.autoFormatMathScripts).toBe(false);
     expect(settings.renderBasesEquations).toBe(false);
+    expect(settings.enableAdvancedCopy).toBe(false);
+    expect(settings.copyEquationImage).toBe(false);
+    expect(settings.copyEquationSource).toBe(false);
+    expect(settings.copyTableMarkdown).toBe(false);
+    expect(settings.copyTableLatex).toBe(false);
   });
 
   it("clamps low preview scales and rejects unknown widths", () => {
@@ -56,6 +78,29 @@ describe("settings normalization", () => {
 
     expect(settings.latexPreviewScale).toBe(100);
     expect(settings.latexPreviewWidth).toBe("fit");
+  });
+
+  it("keeps a custom Bases template list", () => {
+    const settings = normalizeSettings({
+      basesTemplates: [
+        { id: "kind", name: "Kind", template: "${property}" },
+        { id: "kind", name: "Duplicate", template: "${property}" },
+      ],
+    });
+    expect(settings.basesTemplates).toHaveLength(2);
+    expect(settings.basesTemplates[0].id).toBe("kind");
+    expect(settings.basesTemplates[1].id).toBe("kind_2");
+  });
+
+  it("migrates the old two-template fields", () => {
+    const settings = normalizeSettings({
+      basesEquationTemplate: "legacy-equation",
+      basesMarkdownTemplate: "legacy-markdown",
+    });
+    expect(settings.basesTemplates.map((template) => template.template)).toEqual([
+      "legacy-equation",
+      "legacy-markdown",
+    ]);
   });
 
   it("rejects unknown enum values", () => {

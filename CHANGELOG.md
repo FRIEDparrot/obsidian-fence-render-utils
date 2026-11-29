@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.9.0
+
+- Reorganized settings into collapsible cards:
+  - **Fence Renderer** (Formats, Preview, HTML)
+  - **Enhanced Base**
+  - **Paste Format**
+  - **LaTeX Toolchain**
+  - **Maintenance**
+- Added **Enabled** master switches for Fence Renderer, Enhanced Base, and
+  Paste Format.
+- Added **Advanced Copy** with a master switch and individual switches for:
+  equation image, equation LaTeX source, table Markdown, table LaTeX, and
+  equation-environment wrapping.
+- Moved equation-copy wrapping out of Preview into Advanced Copy.
+- Added any-number-of **pre-defined Bases formula templates**, each with a name,
+  formula, and delete button.
+- Added **Add equation template** and **Add Markdown template**.
+- Base formula templates can now be added and removed; the Add Bases formula
+  column command reads the live template list.
+- Migrates the old two fixed template settings automatically.
+- Preview controls now live under **Fence Renderer → Preview**.
+
 ## 1.8.0
 
 - Added **Add Bases formula column** to generate the formula, column config, and
