@@ -33,9 +33,10 @@ by itself.
   to `$inline$` and `\[display\]` to a `$$` block equation, while leaving code
   untouched. Optional auto-formatting wraps ungrouped superscripts and
   subscripts such as `r^k` → `r^{k}`.
-- **Bases equation columns.** Native Bases has no math property type, but an
-  `html()` formula can mark a read-only column for math rendering. The plugin
-  renders the whole cell with MathJax.
+- **Bases formula columns.** Native Bases has no math property type, but an
+  `html()` formula can mark a read-only column for equation or Markdown
+  rendering. **Add Bases formula column** generates the formula and view entry
+  for you; rendered equations can be clicked to edit their source property.
 - **Adjustable preview sizes.** Set the rendered Markdown font size from 10 to
   30 px, and scale compiled LaTeX from 100% to 400% with fit-content or
   full-width rendering.
@@ -206,40 +207,67 @@ The **entire table** is transposed, even if only part of it is selected:
 The command works in Source mode and Live Preview. Reading view is read-only, so
 there is no in-place transpose there.
 
-### Bases equation columns
+### Bases formula columns
 
 Native Bases does not have a Markdown or math property type. Its property cells
 are typed editors, and there is no public plugin API for replacing a single
 property cell. The supported workaround is a read-only `html()` formula column
-whose content is marked for this plugin:
+whose content is marked for this plugin.
+
+#### Quick add
+
+Run **Fence Render Utils: Add Bases formula column** from the command palette
+while a `.base` file is open. Choose:
+
+- **Equation** — render the whole cell with MathJax
+- **Markdown** — render the whole cell as Markdown
+
+Enter the note property, a display name, and whether to add the column to the
+current view or all table views. The formula, property, and view order are added
+automatically, so you do not need to remember the YAML.
+
+Both built-in templates are editable under **Settings → Fence Render Utils →
+Bases**:
+
+- **Equation formula template**
+- **Markdown formula template**
+
+`${property}` is replaced with the note property key.
+
+#### Manual formula
+
+The generated equation expression is:
 
 ```yaml
 formulas:
-  equation: html("<span class='fr-bases-equation'>" + note.hlccm_symbols + "</span>")
+  equation: html("<span class='fr-bases-equation' data-path='" + file.path + "' data-property='hlccm_symbols'>" + note.hlccm_symbols + "</span>")
 
 properties:
   formula.equation:
     displayName: Equation
 ```
 
-Then put `formula.equation` in the view's `order` instead of `hlccm_symbols`:
+Markdown uses `fr-bases-markdown` instead:
 
 ```yaml
-views:
-  - type: table
-    name: By topic
-    order:
-      - formula.equation
-      - hlccm_meaning
+formulas:
+  meaning: html("<span class='fr-bases-markdown' data-path='" + file.path + "' data-property='hlccm_meaning'>" + note.hlccm_meaning + "</span>")
 ```
 
-The plugin scans Bases cells with the `fr-bases-equation` class and renders the
-**whole cell** with Obsidian's MathJax. This avoids the `x` remove buttons of the
-editable multitext column. The original `hlccm_symbols` property is not changed;
-you can hide it from the view while keeping it editable in Properties.
+Then put `formula.equation` or `formula.meaning` in the view `order`.
+
+#### Rendering and editing
+
+The plugin scans `fr-bases-equation` cells and renders the **whole cell** with
+MathJax; `fr-bases-markdown` cells are rendered with Obsidian's Markdown
+renderer. This avoids the `x` remove buttons of the editable multitext column.
+
+Click a rendered equation to edit it. Each line is one symbol; saving writes the
+existing note property. `data-path` and `data-property` enable this click-to-edit
+behavior.
 
 The renderer is enabled by default under **Settings → Fence Render Utils →
-Bases → Render Bases equation columns**. A test copy lives at:
+Bases → Render Bases formula columns**. A test copy lives at:
 
 ```text
 TestFolder/HL-CCM Symbols/HL-CCM Symbols.base
@@ -363,8 +391,10 @@ conflicts** under the LaTeX settings to validate it before compiling.
 
 ### Bases
 
-- **Render Bases equation columns** — default on; renders
-  `fr-bases-equation` formula cells as math
+- **Render Bases formula columns** — default on; renders
+  `fr-bases-equation` and `fr-bases-markdown` cells
+- **Equation formula template** — used by the Add Bases formula column command
+- **Markdown formula template** — used by the Add Bases formula column command
 
 ### Preview
 

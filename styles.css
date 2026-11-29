@@ -95,8 +95,13 @@
   display: none;
 }
 
-.fr-bases-equation {
+.fr-bases-equation,
+.fr-bases-markdown {
   display: inline-block;
+}
+
+.fr-bases-markdown p {
+  margin: 0;
 }
 
 .fr-bases-equation p {
@@ -105,6 +110,16 @@
 
 .fr-bases-equation .math {
   font-size: 1.05em;
+}
+
+.fr-bases-equation--editable {
+  cursor: text;
+}
+
+.fr-bases-equation--editable:hover {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.2em;
 }
 
 .fence-render-window.is-fullscreen {

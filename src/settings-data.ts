@@ -4,6 +4,12 @@ import { DEFAULT_LATEX_PACKAGES } from "./latex";
 export type DefaultView = "rendered" | "source";
 export type LatexPreviewWidth = "fit" | "full";
 
+export const DEFAULT_BASES_EQUATION_TEMPLATE =
+  "html(\"<span class='fr-bases-equation' data-path='\" + file.path + \"' data-property='${property}'>\" + note.${property} + \"</span>\")";
+
+export const DEFAULT_BASES_MARKDOWN_TEMPLATE =
+  "html(\"<span class='fr-bases-markdown' data-path='\" + file.path + \"' data-property='${property}'>\" + note.${property} + \"</span>\")";
+
 export interface FenceRenderSettings extends LatexCompilerSettings {
   renderMarkdown: boolean;
   renderLatex: boolean;
@@ -20,6 +26,8 @@ export interface FenceRenderSettings extends LatexCompilerSettings {
   convertChatGptPaste: boolean;
   autoFormatMathScripts: boolean;
   renderBasesEquations: boolean;
+  basesEquationTemplate: string;
+  basesMarkdownTemplate: string;
 }
 
 export const DEFAULT_SETTINGS: FenceRenderSettings = {
@@ -38,6 +46,8 @@ export const DEFAULT_SETTINGS: FenceRenderSettings = {
   convertChatGptPaste: true,
   autoFormatMathScripts: true,
   renderBasesEquations: true,
+  basesEquationTemplate: DEFAULT_BASES_EQUATION_TEMPLATE,
+  basesMarkdownTemplate: DEFAULT_BASES_MARKDOWN_TEMPLATE,
   latexPath: "latex",
   dvisvgmPath: "dvisvgm",
   pdftocairoPath: "pdftocairo",
@@ -107,6 +117,12 @@ export function normalizeSettings(raw: unknown): FenceRenderSettings {
       value.renderBasesEquations,
       DEFAULT_SETTINGS.renderBasesEquations,
     ),
+    basesEquationTemplate:
+      stringOr(value.basesEquationTemplate, DEFAULT_SETTINGS.basesEquationTemplate) ||
+      DEFAULT_SETTINGS.basesEquationTemplate,
+    basesMarkdownTemplate:
+      stringOr(value.basesMarkdownTemplate, DEFAULT_SETTINGS.basesMarkdownTemplate) ||
+      DEFAULT_SETTINGS.basesMarkdownTemplate,
     latexPath: stringOr(value.latexPath, DEFAULT_SETTINGS.latexPath) || DEFAULT_SETTINGS.latexPath,
     dvisvgmPath:
       stringOr(value.dvisvgmPath, DEFAULT_SETTINGS.dvisvgmPath) || DEFAULT_SETTINGS.dvisvgmPath,

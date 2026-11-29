@@ -12,6 +12,8 @@ describe("settings normalization", () => {
     expect(DEFAULT_SETTINGS.convertChatGptPaste).toBe(true);
     expect(DEFAULT_SETTINGS.autoFormatMathScripts).toBe(true);
     expect(DEFAULT_SETTINGS.renderBasesEquations).toBe(true);
+    expect(DEFAULT_SETTINGS.basesEquationTemplate).toContain("fr-bases-equation");
+    expect(DEFAULT_SETTINGS.basesMarkdownTemplate).toContain("fr-bases-markdown");
   });
 
   it("keeps valid values and clamps numbers", () => {

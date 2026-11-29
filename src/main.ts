@@ -7,6 +7,7 @@ import {
   Plugin,
 } from "obsidian";
 import { installBasesEquationRenderer } from "./bases";
+import { openBasesFormulaModal } from "./bases-formula";
 import { LatexCompiler, type ToolchainStatus } from "./compiler";
 import { wrapEquationEnvironment } from "./latex";
 import type { RenderLanguage } from "./language";
@@ -163,6 +164,12 @@ export default class FenceRenderPlugin extends Plugin {
       id: "transpose-markdown-table",
       name: "Transpose Markdown table at cursor",
       editorCallback: (editor) => this.transposeTableInEditor(editor),
+    });
+
+    this.addCommand({
+      id: "add-bases-formula-column",
+      name: "Add Bases formula column",
+      callback: () => void openBasesFormulaModal(this),
     });
   }
 

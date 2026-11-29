@@ -1,6 +1,10 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { DEFAULT_LATEX_PACKAGES, latexPackageIssues } from "./latex";
-import { DEFAULT_SETTINGS } from "./settings-data";
+import {
+  DEFAULT_BASES_EQUATION_TEMPLATE,
+  DEFAULT_BASES_MARKDOWN_TEMPLATE,
+  DEFAULT_SETTINGS,
+} from "./settings-data";
 import type FenceRenderPlugin from "./main";
 
 export { DEFAULT_SETTINGS, normalizeSettings } from "./settings-data";
@@ -95,10 +99,10 @@ export class FenceRenderSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName("Bases").setHeading();
 
     new Setting(containerEl)
-      .setName("Render Bases equation columns")
+      .setName("Render Bases formula columns")
       .setDesc(
         "Renders read-only Bases formula cells marked with the " +
-          "`fr-bases-equation` class as math.",
+          "`fr-bases-equation` or `fr-bases-markdown` classes.",
       )
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.renderBasesEquations).onChange(async (value) => {
@@ -106,6 +110,42 @@ export class FenceRenderSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         }),
       );
+
+    new Setting(containerEl)
+      .setName("Equation formula template")
+      .setDesc(
+        "Used by the Add Bases formula column command. ${property} is replaced " +
+          "with the note property key.",
+      )
+      .addTextArea((text) => {
+        text
+          .setPlaceholder(DEFAULT_BASES_EQUATION_TEMPLATE)
+          .setValue(this.plugin.settings.basesEquationTemplate)
+          .onChange((value) => {
+            this.plugin.settings.basesEquationTemplate = value;
+            this.plugin.scheduleSettingsSave();
+          });
+        text.inputEl.rows = 3;
+        text.inputEl.addClass("fence-render-settings-textarea");
+      });
+
+    new Setting(containerEl)
+      .setName("Markdown formula template")
+      .setDesc(
+        "Used by the Add Bases formula column command for Markdown cells. " +
+          "${property} is replaced with the note property key.",
+      )
+      .addTextArea((text) => {
+        text
+          .setPlaceholder(DEFAULT_BASES_MARKDOWN_TEMPLATE)
+          .setValue(this.plugin.settings.basesMarkdownTemplate)
+          .onChange((value) => {
+            this.plugin.settings.basesMarkdownTemplate = value;
+            this.plugin.scheduleSettingsSave();
+          });
+        text.inputEl.rows = 3;
+        text.inputEl.addClass("fence-render-settings-textarea");
+      });
 
     new Setting(containerEl).setName("Preview").setHeading();
 

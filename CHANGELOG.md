@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.8.0
+
+- Added **Add Bases formula column** to generate the formula, column config, and
+  view order automatically.
+- Added pre-defined **Equation** and **Markdown** templates, both customizable
+  in settings with a `${property}` placeholder.
+- Added Markdown rendering for `fr-bases-markdown` cells in addition to
+  `fr-bases-equation`.
+- Rendered equation cells are clickable and open an editor for the underlying
+  note property; one line is one symbol.
+- Added the generated `data-path`/`data-property` attributes for click-to-edit.
+- Existing equation columns work as before.
+
 ## 1.7.0
 
 - Added **Bases equation columns** for read-only formula cells marked with
