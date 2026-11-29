@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0
+
+- Added **Bases equation columns** for read-only formula cells marked with
+  `fr-bases-equation`.
+- The whole cell is rendered with Obsidian MathJax, avoiding the editable
+  multitext pill and its `x` remove button.
+- Added the **Render Bases equation columns** setting under **Bases**.
+- Native Bases property types still cannot be extended directly; the plugin
+  uses the supported `html()` formula workaround and documents the exact YAML.
+- Added a copied test base at
+  `TestFolder/HL-CCM Symbols/HL-CCM Symbols.base`.
+
 ## 1.6.0
 
 - Added **Markdown preview font size** (10–30 px, default 16 px).

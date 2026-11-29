@@ -6,6 +6,7 @@ import {
   Notice,
   Plugin,
 } from "obsidian";
+import { installBasesEquationRenderer } from "./bases";
 import { LatexCompiler, type ToolchainStatus } from "./compiler";
 import { wrapEquationEnvironment } from "./latex";
 import type { RenderLanguage } from "./language";
@@ -55,6 +56,7 @@ export default class FenceRenderPlugin extends Plugin {
     this.compilerSignature = this.currentCompilerSignature();
 
     this.addSettingTab(new FenceRenderSettingTab(this.app, this));
+    installBasesEquationRenderer(this);
 
     this.registerEvent(
       this.app.workspace.on("editor-paste", (event, editor) => {

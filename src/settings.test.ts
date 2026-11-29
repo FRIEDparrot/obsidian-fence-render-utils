@@ -11,6 +11,7 @@ describe("settings normalization", () => {
     expect(DEFAULT_SETTINGS.markdownPreviewFontSize).toBe(16);
     expect(DEFAULT_SETTINGS.convertChatGptPaste).toBe(true);
     expect(DEFAULT_SETTINGS.autoFormatMathScripts).toBe(true);
+    expect(DEFAULT_SETTINGS.renderBasesEquations).toBe(true);
   });
 
   it("keeps valid values and clamps numbers", () => {
@@ -27,6 +28,7 @@ describe("settings normalization", () => {
       markdownPreviewFontSize: 99,
       convertChatGptPaste: false,
       autoFormatMathScripts: false,
+      renderBasesEquations: false,
     });
 
     expect(settings.renderMarkdown).toBe(false);
@@ -41,6 +43,7 @@ describe("settings normalization", () => {
     expect(settings.markdownPreviewFontSize).toBe(30);
     expect(settings.convertChatGptPaste).toBe(false);
     expect(settings.autoFormatMathScripts).toBe(false);
+    expect(settings.renderBasesEquations).toBe(false);
   });
 
   it("clamps low preview scales and rejects unknown widths", () => {

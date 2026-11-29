@@ -19,6 +19,7 @@ export interface FenceRenderSettings extends LatexCompilerSettings {
   markdownPreviewFontSize: number;
   convertChatGptPaste: boolean;
   autoFormatMathScripts: boolean;
+  renderBasesEquations: boolean;
 }
 
 export const DEFAULT_SETTINGS: FenceRenderSettings = {
@@ -36,6 +37,7 @@ export const DEFAULT_SETTINGS: FenceRenderSettings = {
   markdownPreviewFontSize: 16,
   convertChatGptPaste: true,
   autoFormatMathScripts: true,
+  renderBasesEquations: true,
   latexPath: "latex",
   dvisvgmPath: "dvisvgm",
   pdftocairoPath: "pdftocairo",
@@ -100,6 +102,10 @@ export function normalizeSettings(raw: unknown): FenceRenderSettings {
     autoFormatMathScripts: booleanOr(
       value.autoFormatMathScripts,
       DEFAULT_SETTINGS.autoFormatMathScripts,
+    ),
+    renderBasesEquations: booleanOr(
+      value.renderBasesEquations,
+      DEFAULT_SETTINGS.renderBasesEquations,
     ),
     latexPath: stringOr(value.latexPath, DEFAULT_SETTINGS.latexPath) || DEFAULT_SETTINGS.latexPath,
     dvisvgmPath:

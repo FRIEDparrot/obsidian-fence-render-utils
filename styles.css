@@ -95,6 +95,18 @@
   display: none;
 }
 
+.fr-bases-equation {
+  display: inline-block;
+}
+
+.fr-bases-equation p {
+  margin: 0;
+}
+
+.fr-bases-equation .math {
+  font-size: 1.05em;
+}
+
 .fence-render-window.is-fullscreen {
   position: fixed;
   inset: 1.25rem;

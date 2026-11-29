@@ -33,6 +33,9 @@ by itself.
   to `$inline$` and `\[display\]` to a `$$` block equation, while leaving code
   untouched. Optional auto-formatting wraps ungrouped superscripts and
   subscripts such as `r^k` → `r^{k}`.
+- **Bases equation columns.** Native Bases has no math property type, but an
+  `html()` formula can mark a read-only column for math rendering. The plugin
+  renders the whole cell with MathJax.
 - **Adjustable preview sizes.** Set the rendered Markdown font size from 10 to
   30 px, and scale compiled LaTeX from 100% to 400% with fit-content or
   full-width rendering.
@@ -203,6 +206,45 @@ The **entire table** is transposed, even if only part of it is selected:
 The command works in Source mode and Live Preview. Reading view is read-only, so
 there is no in-place transpose there.
 
+### Bases equation columns
+
+Native Bases does not have a Markdown or math property type. Its property cells
+are typed editors, and there is no public plugin API for replacing a single
+property cell. The supported workaround is a read-only `html()` formula column
+whose content is marked for this plugin:
+
+```yaml
+formulas:
+  equation: html("<span class='fr-bases-equation'>" + note.hlccm_symbols + "</span>")
+
+properties:
+  formula.equation:
+    displayName: Equation
+```
+
+Then put `formula.equation` in the view's `order` instead of `hlccm_symbols`:
+
+```yaml
+views:
+  - type: table
+    name: By topic
+    order:
+      - formula.equation
+      - hlccm_meaning
+```
+
+The plugin scans Bases cells with the `fr-bases-equation` class and renders the
+**whole cell** with Obsidian's MathJax. This avoids the `x` remove buttons of the
+editable multitext column. The original `hlccm_symbols` property is not changed;
+you can hide it from the view while keeping it editable in Properties.
+
+The renderer is enabled by default under **Settings → Fence Render Utils →
+Bases → Render Bases equation columns**. A test copy lives at:
+
+```text
+TestFolder/HL-CCM Symbols/HL-CCM Symbols.base
+```
+
 ### Preview size and fullscreen
 
 Rendered Markdown and compiled LaTeX have review controls in **Settings → Fence
@@ -318,6 +360,11 @@ conflicts** under the LaTeX settings to validate it before compiling.
   `\(…\)` and `\[…\]` while preserving code blocks and inline code
 - **Auto-format super/subscripts in pasted equations** — default on; wraps
   ungrouped `^` / `_` arguments in braces
+
+### Bases
+
+- **Render Bases equation columns** — default on; renders
+  `fr-bases-equation` formula cells as math
 
 ### Preview
 

@@ -92,6 +92,21 @@ export class FenceRenderSettingTab extends PluginSettingTab {
         }),
       );
 
+    new Setting(containerEl).setName("Bases").setHeading();
+
+    new Setting(containerEl)
+      .setName("Render Bases equation columns")
+      .setDesc(
+        "Renders read-only Bases formula cells marked with the " +
+          "`fr-bases-equation` class as math.",
+      )
+      .addToggle((toggle) =>
+        toggle.setValue(this.plugin.settings.renderBasesEquations).onChange(async (value) => {
+          this.plugin.settings.renderBasesEquations = value;
+          await this.plugin.saveSettings();
+        }),
+      );
+
     new Setting(containerEl).setName("Preview").setHeading();
 
     new Setting(containerEl)
